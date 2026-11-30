@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,14 +21,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-8!7mu*nw2!l)+=v2i6z+ydh^$yw4hxih=-k9fu6p^wti(4lvr#'
+SECRET_KEY = 'django-insecure-8l7mu#nw21l)+v2i6z+ydh*4yw4hxih-=k9fu6p^vti(4lyr#'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ["*", "hr-saas-production.up.railway.app"]
-
-CSRF_TRUSTED_ORIGINS = ['https://hr-saas-production-276db73e.up.railway.app']
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -39,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-'personale',
+    'personale',
 ]
 
 MIDDLEWARE = [
@@ -62,7 +61,6 @@ TEMPLATES = [
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
-                'django.template.context_processors.debug',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -83,6 +81,17 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# Se siamo su Railway, usa PostgreSQL
+if 'RAILWAY_ENVIRONMENT' in os.environ:
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('PGDATABASE'),
+        'USER': os.environ.get('PGUSER'),
+        'PASSWORD': os.environ.get('PGPASSWORD'),
+        'HOST': os.environ.get('PGHOST'),
+        'PORT': os.environ.get('PGPORT'),
+    }
 
 
 # Password validation
@@ -120,24 +129,36 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-
+STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
+# Default primary key field type
+# https://docs.djangoproject.com/en/6.1/ref/settings/#default-auto-field
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-        'OPTIONS': {
-            'host': 'smtp.gmail.com',
-            'port': 465,
-            'use_ssl': True,
-            'username': 'ludovicofalasca94@gmail.com',
-            'password': 'wjtsdubszplgibiw',
+# CSRF Trusted Origins (per Railway)
+CSRF_TRUSTED_ORIGINS = ['https://hr-saas-production-276db73e.up.railway.app']
+
+# Configurazione Email
+# Se siamo su Railway, usa il console backend per evitare crash
+if 'RAILWAY_ENVIRONMENT' in os.environ:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
         },
-    },
-}
-
-STATIC_ROOT = BASE_DIR / "staticfiles"
+    }
+else:
+    # In locale, usa Gmail
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': 'smtp.gmail.com',
+                'port': 465,
+                'use_ssl': True,
+                'username': 'ludovicofalasca94@gmail.com',
+                'password': 'wjtsdubszplgibiw',
+            },
+        },
+    }

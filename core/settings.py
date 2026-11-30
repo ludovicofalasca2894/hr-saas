@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-8!7mu*nw2!l)+=v2i6z+ydh^$yw4hxih=-k9fu6p^wti(4lvr#'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["*", "hr-saas-production.up.railway.app"]
 
@@ -129,9 +129,15 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MAILERS = {
     'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': 'smtp.gmail.com',
+            'port': 465,
+            'use_ssl': True,
+            'username': 'ludovicofalasca94@gmail.com',
+            'password': 'wjtsdubszplgibiw',
+        },
     },
-
 }
 
 STATIC_ROOT = BASE_DIR / "staticfiles"

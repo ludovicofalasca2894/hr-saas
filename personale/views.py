@@ -135,3 +135,26 @@ def elimina_dipendente(request, dipendente_id):
         pass
         
     return redirect('dashboard')
+
+@login_required
+def modifica_dipendente(request, dipendente_id):
+    profilo = Profilo.objects.get(user=request.user)
+    azienda = profilo.azienda
+    
+    # Recuperiamo il dipendente solo se appartiene all'azienda dell'utente
+    try:
+        dipendente = Dipendente.objects.get(id=dipendente_id, azienda=azienda)
+    except Dipendente.DoesNotExist:
+        return redirect('dashboard')
+        
+    if request.method == 'POST':
+        dipendente.nome = request.POST.get('nome')
+        dipendente.cognome = request.POST.get('cognome')
+        dipendente.email = request.POST.get('email')
+        dipendente.data_assunzione = request.POST.get('data_assunzione')
+        dipendente.ruolo = request.POST.get('ruolo')
+        dipendente.ferie_residue = request.POST.get('ferie_residue')
+        dipendente.save()
+        return redirect('dashboard')
+        
+    return render(request, 'personale/modifica_dipendente.html', {'dipendente': dipendente})

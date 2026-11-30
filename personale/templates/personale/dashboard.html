@@ -55,7 +55,7 @@
                                 <td>{{ dipendente.nome }}</td>
                                 <td>{{ dipendente.cognome }}</td>
                                 <td>{{ dipendente.ruolo }}</td>
-                                <td><span class="badge bg-info text-dark">{{ dipendente.ferie_residue }} gg</span></td><td class="text-end"><a href="/elimina-dipendente/{{ dipendente.id }}/" class="btn btn-danger btn-sm" onclick="return confirm('Sei sicuro di voler eliminare questo dipendente?');">Elimina</a></td>
+                                <td><span class="badge bg-info text-dark">{{ dipendente.ferie_residue }} gg</span></td><td class="text-end"><a href="/modifica-dipendente/{{ dipendente.id }}/" class="btn btn-warning btn-sm me-1">Modifica</a><a href="/elimina-dipendente/{{ dipendente.id }}/" class="btn btn-danger btn-sm" onclick="return confirm('Sei sicuro di voler eliminare questo dipendente?');">Elimina</a></td>
                             </tr>
                             {% empty %}
                             <tr>

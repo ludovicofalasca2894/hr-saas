@@ -196,6 +196,8 @@ def gestione_ferie(request):
     # ... (il codice che già hai per la gestione ferie) ...
     # (Non toccare questa parte, lasciala com'è)
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     richieste_in_attesa = RichiestaFerie.objects.filter(

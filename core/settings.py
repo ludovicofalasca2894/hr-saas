@@ -32,6 +32,7 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 INSTALLED_APPS = [
+    "anymail",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -142,25 +143,14 @@ CSRF_TRUSTED_ORIGINS = ['https://hr-saas-production-276db73e.up.railway.app']
 
 # Configurazione Email
 # Se siamo su Railway, usa il console backend per evitare crash
-if os.environ.get('EMAIL_HOST_PASSWORD'):
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
-            'OPTIONS': {
-                'host': 'smtp.gmail.com',
-                'port': 465,
-                'use_ssl': True,
-                'username': os.environ.get('EMAIL_HOST_USER', 'ludovicofalasca94@gmail.com'),
-                'password': os.environ.get('EMAIL_HOST_PASSWORD'),
-            },
-        },
-    }
-else:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-        },
-    }
+EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+
+ANYMAIL = {
+    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
+}
+
+DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
+
 
 # Login / Logout
 LOGIN_URL = '/login/'

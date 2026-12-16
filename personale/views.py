@@ -100,6 +100,8 @@ def registrazione(request):
 @login_required
 def aggiungi_dipendente(request):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     if request.method == 'POST':
@@ -126,6 +128,8 @@ def aggiungi_dipendente(request):
 @login_required
 def elimina_dipendente(request, dipendente_id):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     try:
@@ -139,6 +143,8 @@ def elimina_dipendente(request, dipendente_id):
 @login_required
 def modifica_dipendente(request, dipendente_id):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     try:
@@ -231,6 +237,8 @@ def registrazione(request):
 @login_required
 def aggiungi_dipendente(request):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     if request.method == 'POST':
@@ -257,6 +265,8 @@ def aggiungi_dipendente(request):
 @login_required
 def elimina_dipendente(request, dipendente_id):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     try:
@@ -270,6 +280,8 @@ def elimina_dipendente(request, dipendente_id):
 @login_required
 def modifica_dipendente(request, dipendente_id):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     # Recuperiamo il dipendente solo se appartiene all'azienda dell'utente

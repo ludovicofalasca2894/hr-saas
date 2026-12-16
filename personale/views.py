@@ -10,6 +10,11 @@ def dashboard(request):
     profilo = Profilo.objects.get(user=request.user)
     azienda = profilo.azienda
     dipendenti = Dipendente.objects.filter(azienda=azienda)
+    if profilo.ruolo != 'HR':
+        if profilo.dipendente:
+            dipendenti = dipendenti.filter(id=profilo.dipendente.id)
+        else:
+            dipendenti = Dipendente.objects.none()
     
     if request.method == 'POST':
         dipendente_id = request.POST.get('dipendente_id')
@@ -17,7 +22,12 @@ def dashboard(request):
         data_fine = request.POST.get('data_fine')
         note = request.POST.get('note')
         
-        dipendente = Dipendente.objects.get(id=dipendente_id)
+        if profilo.ruolo != 'HR':
+            if not profilo.dipendente:
+                return redirect('dashboard')
+            dipendente = profilo.dipendente
+        else:
+            dipendente = Dipendente.objects.get(id=dipendente_id)
         RichiestaFerie.objects.create(
             dipendente=dipendente,
             data_inizio=data_inizio,
@@ -37,17 +47,25 @@ def dashboard(request):
         return redirect('dashboard')
     
     richieste = RichiestaFerie.objects.filter(dipendente__azienda=azienda).order_by('-id')
+    if profilo.ruolo != 'HR':
+        if profilo.dipendente:
+            richieste = richieste.filter(dipendente=profilo.dipendente)
+        else:
+            richieste = RichiestaFerie.objects.none()
     
     context = {
         'azienda': azienda,
         'dipendenti': dipendenti,
         'richieste': richieste,
+        'profilo': profilo,
     }
     return render(request, 'personale/dashboard.html', context)
 
 @login_required
 def gestione_ferie(request):
     profilo = Profilo.objects.get(user=request.user)
+    if profilo.ruolo != 'HR':
+        return redirect('dashboard')
     azienda = profilo.azienda
     
     richieste_in_attesa = RichiestaFerie.objects.filter(

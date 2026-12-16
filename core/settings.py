@@ -142,14 +142,7 @@ CSRF_TRUSTED_ORIGINS = ['https://hr-saas-production-276db73e.up.railway.app']
 
 # Configurazione Email
 # Se siamo su Railway, usa il console backend per evitare crash
-if 'RAILWAY_ENVIRONMENT' in os.environ:
-    MAILERS = {
-        'default': {
-            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-        },
-    }
-else:
-    # In locale, usa Gmail
+if os.environ.get('EMAIL_HOST_PASSWORD'):
     MAILERS = {
         'default': {
             'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
@@ -157,9 +150,15 @@ else:
                 'host': 'smtp.gmail.com',
                 'port': 465,
                 'use_ssl': True,
-                'username': 'ludovicofalasca94@gmail.com',
-                'password': 'wjtsdubszplgibiw',
+                'username': os.environ.get('EMAIL_HOST_USER', 'ludovicofalasca94@gmail.com'),
+                'password': os.environ.get('EMAIL_HOST_PASSWORD'),
             },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
         },
     }
 

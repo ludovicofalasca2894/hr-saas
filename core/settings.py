@@ -143,11 +143,11 @@ CSRF_TRUSTED_ORIGINS = ['https://hr-saas-production-276db73e.up.railway.app']
 
 # Configurazione Email
 # Se siamo su Railway, usa il console backend per evitare crash
-EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
-
-ANYMAIL = {
-    "RESEND_API_KEY": os.environ.get("RESEND_API_KEY"),
-}
+if os.environ.get("RESEND_API_KEY"):
+    EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+    ANYMAIL = {"RESEND_API_KEY": os.environ.get("RESEND_API_KEY")}
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 DEFAULT_FROM_EMAIL = "onboarding@resend.dev"
 

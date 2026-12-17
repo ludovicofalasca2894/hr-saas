@@ -39,8 +39,8 @@ def dashboard(request):
         send_mail(
             'Nuova richiesta di ferie su Solavyna',
             f'Il dipendente {dipendente.nome} {dipendente.cognome} ha richiesto ferie dal {data_inizio} al {data_fine}.',
-            'la-tua-email@gmail.com',   # <-- SOSTITUISCI CON LA TUA EMAIL
-            ['la-tua-email@gmail.com'], # <-- SOSTITUISCI CON L'EMAIL DEL DESTINATARIO (per ora la tua)
+            'onboarding@resend.dev',   # <-- SOSTITUISCI CON LA TUA EMAIL
+            ['ludovicofalasca94@gmail.com'], # <-- SOSTITUISCI CON L'EMAIL DEL DESTINATARIO (per ora la tua)
             fail_silently=False,
         )
         

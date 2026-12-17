@@ -88,9 +88,28 @@ def gestione_ferie(request):
             dipendente.ferie_residue -= giorni
             dipendente.save()
             richiesta.save()
+
+            # Notifica email al dipendente
+            send_mail(
+                'La tua richiesta di ferie è stata APPROVATA',
+                f"Ciao {dipendente.nome},\n\nla tua richiesta di ferie dal {richiesta.data_inizio.strftime('%d/%m/%Y')} al {richiesta.data_fine.strftime('%d/%m/%Y')} ({giorni} giorni) è stata APPROVATA.\n\nFerie residue aggiornate: {dipendente.ferie_residue} gg.\n\n— Solavyna HR",
+                None,
+                [dipendente.email],
+                fail_silently=True,
+            )
         elif azione == 'rifiuta':
             richiesta.stato = 'Rifiutata'
             richiesta.save()
+
+            # Notifica email al dipendente
+            dipendente = richiesta.dipendente
+            send_mail(
+                'La tua richiesta di ferie è stata RIFIUTATA',
+                f"Ciao {dipendente.nome},\n\nla tua richiesta di ferie dal {richiesta.data_inizio.strftime('%d/%m/%Y')} al {richiesta.data_fine.strftime('%d/%m/%Y')} è stata RIFIUTATA.\n\nPer chiarimenti contatta il tuo HR.\n\n— Solavyna HR",
+                None,
+                [dipendente.email],
+                fail_silently=True,
+            )
         return redirect('gestione_ferie')
         
     context = {

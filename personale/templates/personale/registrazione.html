@@ -6,48 +6,60 @@
     <title>Registrati su Solavyna</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background-color: #f8f9fa; display: flex; align-items: center; min-height: 100vh; }
+        body { background-color: #f8f9fa; display: flex; align-items: center; min-height: 100vh; padding: 2rem 0; }
         .card { border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header bg-dark text-white text-center py-3">
-                        <h3 class="mb-0">Crea il tuo account Solavyna</h3>
-                    </div>
-                    <div class="card-body p-4">
-                        <form method="POST">
-                            {% csrf_token %}
-                            <div class="mb-3">
-                                <label class="form-label">Nome Azienda</label>
-                                <input type="text" name="nome_azienda" class="form-control" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Username (Admin)</label>
-                                <input type="text" name="username" class="form-control" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input type="email" name="email" class="form-control" required>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password" name="password" class="form-control" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Registrati</button>
-                        </form>
-                        <div class="mt-3 text-center">
-                            <p>Hai già un account? <a href="/accounts/login/">Accedi qui</a></p>
-                        </div>
-                    </div>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h3 class="mb-0">Crea il tuo account Solavyna</h3>
                 </div>
+                <div class="card-body p-4">
+                    {% if errori %}
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                        {% for e in errori %}<li>{{ e }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Nome Azienda</label>
+                            <input type="text" name="nome_azienda" class="form-control" value="{{ valori.nome_azienda|default:'' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Username (Admin)</label>
+                            <input type="text" name="username" class="form-control" value="{{ valori.username|default:'' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ valori.email|default:'' }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password (minimo 8 caratteri)</label>
+                            <input type="password" name="password" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Conferma Password</label>
+                            <input type="password" name="password2" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Registrati</button>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-3 text-center">
+                <p>Hai già un account? <a href="/login/">Accedi qui</a></p>
             </div>
         </div>
     </div>
+</div>
 
 </body>
 </html>

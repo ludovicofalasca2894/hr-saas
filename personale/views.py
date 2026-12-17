@@ -101,28 +101,50 @@ def gestione_ferie(request):
 
 # NUOVA FUNZIONE PER LA REGISTRAZIONE
 def registrazione(request):
+    from django.contrib.auth.models import User
+    from django.db import transaction
+
     if request.method == 'POST':
-        nome_azienda = request.POST.get('nome_azienda')
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        
-        # Creiamo l'azienda
-        azienda = Azienda.objects.create(nome=nome_azienda)
-        
-        # Creiamo l'utente
-        user = User.objects.create_user(username=username, email=email, password=password)
-        
-        # Il segnale post_save crea automaticamente il Profilo con un'azienda di default
-        # Dobbiamo aggiornare il profilo con l'azienda appena creata
-        profilo = Profilo.objects.get(user=user)
-        profilo.azienda = azienda
-        profilo.save()
-        
-        # Facciamo il login automatico dopo la registrazione
+        nome_azienda = (request.POST.get('nome_azienda') or '').strip()
+        username = (request.POST.get('username') or '').strip()
+        email = (request.POST.get('email') or '').strip()
+        password = request.POST.get('password') or ''
+        password2 = request.POST.get('password2') or ''
+
+        errori = []
+        if not nome_azienda:
+            errori.append("Inserisci il nome dell'azienda.")
+        if not username:
+            errori.append("Inserisci uno username.")
+        if not email or '@' not in email:
+            errori.append("Inserisci un'email valida.")
+        if len(password) < 8:
+            errori.append("La password deve essere di almeno 8 caratteri.")
+        if password != password2:
+            errori.append("Le due password non coincidono.")
+        if User.objects.filter(username=username).exists():
+            errori.append("Questo username è già in uso.")
+        if User.objects.filter(email=email).exists():
+            errori.append("Questa email è già registrata.")
+
+        if errori:
+            return render(request, 'personale/registrazione.html', {'errori': errori, 'valori': request.POST})
+
+        with transaction.atomic():
+            azienda = Azienda.objects.create(nome=nome_azienda)
+            user = User.objects.create_user(username=username, email=email, password=password)
+            user.is_staff = False
+            user.is_superuser = False
+            user.save()
+
+            profilo = Profilo.objects.get(user=user)
+            profilo.azienda = azienda
+            profilo.ruolo = 'HR'
+            profilo.save()
+
         login(request, user)
         return redirect('dashboard')
-        
+
     return render(request, 'personale/registrazione.html')
 
 @login_required

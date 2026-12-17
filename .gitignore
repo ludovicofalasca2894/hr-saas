@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Ambiente virtuale
+venv/
+.venv/
+
+# Backup e script temporanei
+*.bak
+*.bak2
+*.bak3
+patch_*.py
+
+# Sistema
+.DS_Store

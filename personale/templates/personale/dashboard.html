@@ -27,7 +27,10 @@
                 </span>
                 {% if profilo.ruolo == 'HR' %}<a href="/gestione-ferie/" class="btn btn-warning btn-sm me-2">Gestione Ferie (HR)</a>{% endif %}
                 {% if profilo.ruolo == 'HR' %}<a href="/admin/" class="btn btn-outline-light btn-sm me-2">Admin</a>{% endif %}
-                <a href="/logout/" class="btn btn-danger btn-sm">Esci</a>
+                <form method="post" action="/logout/" style="display:inline;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-sm">Esci</button>
+</form>
             </div>
         </div>
     </nav>

@@ -35,22 +35,23 @@ def dashboard(request):
             note=note
         )
         
-    # INVIO EMAIL DI NOTIFICA AGLI HR DELL'AZIENDA
-    destinatari = list(
-        Profilo.objects.filter(azienda=azienda, ruolo='HR')
-        .exclude(user__email='')
-        .values_list('user__email', flat=True)
-    )
-    if destinatari:
-        send_mail(
-            'Nuova richiesta di ferie su Solavyna',
-            f'Il dipendente {dipendente.nome} {dipendente.cognome} ha richiesto ferie dal {data_inizio} al {data_fine}.',
-            None,
-            destinatari,
-            fail_silently=True,
+        # INVIO EMAIL DI NOTIFICA AGLI HR DELL'AZIENDA
+        destinatari = list(
+            Profilo.objects.filter(azienda=azienda, ruolo='HR')
+            .exclude(user__email='')
+            .exclude(user__email__isnull=True)
+            .values_list('user__email', flat=True)
         )
+        if destinatari:
+            send_mail(
+                'Nuova richiesta di ferie su Solavyna',
+                f'Il dipendente {dipendente.nome} {dipendente.cognome} ha richiesto ferie dal {data_inizio} al {data_fine}.',
+                None,
+                destinatari,
+                fail_silently=True,
+            )
         
-        return redirect('dashboard')
+    return redirect('dashboard')
     
     richieste = RichiestaFerie.objects.filter(dipendente__azienda=azienda).order_by('-id')
     if profilo.ruolo != 'HR':

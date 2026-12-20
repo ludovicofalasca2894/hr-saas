@@ -51,7 +51,7 @@ def dashboard(request):
                 fail_silently=True,
             )
         
-    return redirect('dashboard')
+        return redirect('dashboard')
     
     richieste = RichiestaFerie.objects.filter(dipendente__azienda=azienda).order_by('-id')
     if profilo.ruolo != 'HR':
